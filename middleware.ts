@@ -10,6 +10,10 @@
  * app in its `app_access` claim. Pages without that go to hub to sign in (which also refreshes
  * an expired token and comes straight back) or to hear that they have no access. Other requests
  * get a 401 or 403.
+ *
+ * The files that make the app installable (its web manifest and icons) are served to anyone:
+ * browsers fetch the manifest and its icons without cookies, so behind the sign-in the app couldn't
+ * be installed. They hold only the app's name and icon.
  */
 import {next} from '@vercel/functions';
 import {createRemoteJWKSet, jwtVerify} from 'jose';
@@ -29,7 +33,13 @@ const keys = createRemoteJWKSet(new URL(`${SUPABASE_URL}/auth/v1/.well-known/jwk
 
 export const config = {matcher: '/:path*'};
 
+/** The web manifest and the icons it and the pages point at (vite-plugin-pwa's and pwa-assets-generator's names). */
+const INSTALL_FILES =
+  /^\/(manifest\.webmanifest|favicon\.(ico|svg)|app-icon\.(svg|png)|apple-touch-icon[\w-]*\.png|pwa-[\w-]+\.png|maskable-icon[\w-]*\.png)$/;
+
 export default async function middleware(request: Request): Promise<Response> {
+  if (INSTALL_FILES.test(new URL(request.url).pathname)) return next();
+
   const isPage =
     request.headers.get('sec-fetch-dest') === 'document' || (request.headers.get('accept') ?? '').includes('text/html');
 
