@@ -10,11 +10,11 @@
  * share one sign-in the same way.
  *
  * Two kinds of app use it:
- *   * Apps with data in Supabase (stash, onda, ledger, map, vera) require it. Access is invite
+ *   * Apps with data in Supabase (stash, onda, ledger, map, vera, photos) require it. Access is invite
  *     only: the token's `app_access` claim lists the apps the user may use (from
  *     public.app_access, added by the custom access token hook). Their middleware.ts enforces it
  *     on Vercel, `requireApp` in the app, and the database again for every row.
- *   * Public apps (weather, ivory, icon, music, photos, clip) and hub's app list work signed out.
+ *   * Public apps (weather, ivory, icon, music, clip) and hub's app list work signed out.
  *     They only use `useSession` and the account button to show who is signed in.
  */
 import {createBrowserClient} from '@supabase/ssr';
